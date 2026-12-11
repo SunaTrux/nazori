@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 注意:下の script-src の sha256 は、ページ内のスクリプトの中身から計算した値です。スクリプトを1文字でも書き換えたら必ず計算し直すこと(合わないとアプリが動かなくなります)。計算方法は README.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7NgAxpiqiVmDV98EbgE/HdQdRhq6ppE5DdrNk4l3Te0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LU05lqAVpYKHZoDsGC/91+NG/O1v9qVgpkqGFjsvCmg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 夜空のアプリなので、配色はダークだけ。Brave のナイトモードなどの強制ダークで色が崩れないよう、自分の配色であることを伝える(アプリ定型03) -->
@@ -490,13 +490,26 @@
 
   .sw:focus-visible, .opt:focus-visible, .modes button:focus-visible, .nav button:focus-visible, .zset:focus-visible, .zchip:focus-visible, .textbtn:focus-visible, #zStart:focus-visible, .gear:focus-visible, .sgrid select:focus-visible, .hstip button:focus-visible, .newver-bar button:focus-visible, .update-btn:focus-visible, a.feedback-btn:focus-visible, .sheet-x:focus-visible, .share-text:focus-visible, .update-close:focus-visible, .notices a:focus-visible, .appinfo a:focus-visible { outline: 2px solid #cfe0ff; outline-offset: 1px; }
 
-  /* なぞっている間は、上のタブと下のツールバーをすっと隠して、画面をすべて使う。指を離すと、少し間をおいて一緒に戻る。
-     お手本(漢字・魔法陣・星座)の名前と ‹ › は、なぞっている間も隠さない。蛍の見出しだけ隠す */
-  .topbar, .zset, .notices, .bar, .nav { transition: opacity .5s ease .7s; }
+  /* なぞりはじめると、上のタブと下のツールバーをすっと隠して、画面をすべて使う。指を離しても隠れたまま。
+     画面をトンとタップすると、上下のメニューが一緒に出る(もう一度タップすると隠れる)。
+     お手本(漢字・魔法陣・星座)の名前と ‹ › は隠さない。蛍の見出しだけ隠す */
+  .topbar, .zset, .notices, .bar, .nav { transition: opacity .35s ease; }
+  body.menus-off .topbar, body.menus-off .zset, body.menus-off .notices, body.menus-off .bar, body.menus-off.m-hotaru .nav,
   body.drawing .topbar, body.drawing .zset, body.drawing .notices, body.drawing .bar, body.drawing.m-hotaru .nav {
     opacity: 0; pointer-events: none;
-    transition: opacity .25s ease 0s;
+    transition: opacity .25s ease;
   }
+  /* メニューを隠したとき、一度だけ「タップすると出ます」と小さく案内する */
+  .menu-tip {
+    position: fixed; left: 0; right: 0;
+    bottom: calc(var(--bottom-gap, 0px) + env(safe-area-inset-bottom, 0px) + 34px);
+    margin: 0; padding: 0 24px;
+    text-align: center; font-size: 13px; letter-spacing: .06em;
+    color: var(--moji-usui);
+    pointer-events: none;
+    opacity: 0; transition: opacity .8s ease;
+  }
+  .menu-tip.show { opacity: 1; }
 
   /* ---------- はじめて開いたときの案内:ツールバーの色と音を、吹き出しで指し示す ---------- */
   .tour {
@@ -564,7 +577,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .topbar, .nav, .zset, .notices, .bar, .tour, body.drawing .topbar, body.drawing .zset, body.drawing .notices, body.drawing .bar, body.drawing.m-hotaru .nav { transition: none; }
+    .topbar, .nav, .zset, .notices, .bar, .tour, .menu-tip, body.menus-off .topbar, body.menus-off .zset, body.menus-off .notices, body.menus-off .bar, body.menus-off.m-hotaru .nav, body.drawing .topbar, body.drawing .zset, body.drawing .notices, body.drawing .bar, body.drawing.m-hotaru .nav { transition: none; }
     .hint, .bar, .sw i, .modes, .nav, #gd, .zset, .zchip { transition: none; }
   }
   .done:focus-visible { outline: 2px solid #cfe0ff; outline-offset: 3px;
@@ -579,6 +592,8 @@
   <p class="main">画面をなぞってみてください</p>
   <p class="sub">長押しすると波紋がにじみ、線が太くなります</p>
 </div>
+
+<p class="menu-tip" id="menuTip" aria-live="polite">画面をタップすると、メニューが出ます</p>
 
 <div class="topbar">
 <div class="modes" id="modes" role="radiogroup" aria-label="なぞるお手本">
@@ -835,8 +850,8 @@
 
   /* ---------- バージョン ---------- */
   // セマンティックバージョン(メジャー.マイナー.パッチ)。更新のたびに上げ、下の HISTORY と CHANGELOG.md にも同じ版を足す
-  const APP_VERSION = '1.18.1';
-  const APP_RELEASE_DATE = '2026-11-08';
+  const APP_VERSION = '1.19.0';
+  const APP_RELEASE_DATE = '2026-12-11';
   // 感想フォーム(Tally。ほかのアプリと共通で、?app= でこのアプリがあらかじめ選ばれる)
   const FEEDBACK_URL = 'https://tally.so/r/9qL0A4';
   const FEEDBACK_APP_NAME = 'なぞり';
@@ -852,6 +867,9 @@
   // 更新履歴(アプリ定型20)。新しい版を上に足す。日付は CHANGELOG.md とそろえる。
   // 文章は使う人向けのやさしい言葉で。アップデートのお知らせ(定型05)にも、この中身を使う
   const HISTORY = [
+    { v: '1.19.0', date: '2026-12-11', notes: [
+      '上下のメニューは、なぞりはじめると隠れたままにしました。画面をトンとタップすると出ます(もう一度タップすると隠れます)',
+    ] },
     { v: '1.18.1', date: '2026-11-08', notes: [
       'パソコンで開いたときは、ブラウザの「アプリをインストール」の案内が出ないようにしました(スマホ向けのアプリのため)',
     ] },
@@ -2288,6 +2306,33 @@
   let downCount = 0;
   function setDrawing() { document.body.classList.toggle('drawing', downCount > 0); }
 
+  // ---- 上下のメニュー:なぞると隠れたまま。画面をタップすると出る(もう一度タップで隠れる) ----
+  const menuTip = document.getElementById('menuTip');
+  const MENU_TIP_KEY = 'nazori:menu-tip';
+  let menuTipTimer = 0;
+  function menusHidden() { return document.body.classList.contains('menus-off'); }
+  function showMenus() {
+    document.body.classList.remove('menus-off');
+    menuTip.classList.remove('show');
+  }
+  function hideMenus() {
+    if (typeof tourStep !== 'undefined' && tourStep >= 0) return;   // 案内の吹き出しを出している間は隠さない
+    document.body.classList.add('menus-off');
+  }
+  // はじめて隠れたあと、一度だけ「タップすると出ます」と知らせる
+  function maybeMenuTip() {
+    if (!menusHidden() || (typeof tourWanted !== 'undefined' && tourWanted)) return;
+    let seen = false;
+    try { seen = !!localStorage.getItem(MENU_TIP_KEY); localStorage.setItem(MENU_TIP_KEY, '1'); } catch (e) {}
+    if (seen) return;
+    if (IS_PC) menuTip.textContent = '画面をクリックすると、メニューが出ます';
+    menuTip.classList.add('show');
+    clearTimeout(menuTipTimer);
+    menuTipTimer = setTimeout(() => menuTip.classList.remove('show'), 4500);
+  }
+  // 指をほとんど動かさず、すぐ離したら「タップ」
+  const taps = new Map();   // pointerId → { x, y, t, wasHidden }
+
   cv.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
@@ -2296,6 +2341,8 @@
     cancelDemo();
     hint.classList.add('gone');
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    taps.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), wasHidden: menusHidden(), moved: false, multi: downCount > 0 });
+    hideMenus();
     startStroke(e.pointerId, e.clientX, e.clientY, nowSec(), strengthOf(e, 'down'));
     downCount++; setDrawing();
   });
@@ -2303,6 +2350,8 @@
     const P = pointers.get(e.pointerId);
     if (P && P.down) {
       P.tx = e.clientX; P.ty = e.clientY;
+      const T = taps.get(e.pointerId);
+      if (T && !T.moved && Math.hypot(e.clientX - T.x, e.clientY - T.y) > 12) T.moved = true;
       const st = strengthOf(e, 'move');   // なぞっている間も、押さえる強さの変化を拾う
       if (st !== null) P.str = P.str === null ? st : P.str + (st - P.str) * 0.25;
     }
@@ -2313,6 +2362,11 @@
       P.down = false;
       if (S.mode === 4) closeOnRelease(P, nowSec());
       downCount = Math.max(0, downCount - 1); setDrawing();
+      const T = taps.get(e.pointerId); taps.delete(e.pointerId);
+      const isTap = T && e.type === 'pointerup' && !T.moved && !T.multi && downCount === 0
+        && performance.now() - T.t < 350 && Math.hypot(e.clientX - T.x, e.clientY - T.y) <= 12;
+      if (isTap) { if (T.wasHidden) showMenus(); }   // 隠れていたら出す。出ていたら、なぞりはじめで隠れたまま
+      if (downCount === 0 && !isTap) maybeMenuTip();   // 案内の吹き出しを出す予定のときは、出さない
       if (downCount === 0 && typeof maybeStartTour === 'function') maybeStartTour();
     }
   }
@@ -2470,6 +2524,8 @@
   document.getElementById('zAll').addEventListener('click', () => { S.zShow.fill(true); syncZ(); });
   document.getElementById('zDone').addEventListener('click', closeZ);
   zsheet.addEventListener('click', (e) => { if (e.target === zsheet) closeZ(); });
+  // キーボードで操作する人のために、Tab や Esc でもメニューを出す
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Tab' || e.key === 'Escape') && menusHidden()) showMenus(); }, true);
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const anyOpen = !document.getElementById('zsheet').hidden || !document.getElementById('ssheet').hidden || !document.getElementById('hsheet').hidden || !document.getElementById('vsheet').hidden;
@@ -3100,7 +3156,10 @@
   function maybeStartTour() {
     if (!tourWanted || tourStep >= 0) return;
     tourWanted = false;
-    setTimeout(() => { if (downCount === 0 && document.getElementById('ssheet').hidden) showTourStep(0); else tourWanted = true; }, 1300);
+    setTimeout(() => {
+      if (downCount === 0 && document.getElementById('ssheet').hidden) { showMenus(); showTourStep(0); }
+      else tourWanted = true;
+    }, 900);
   }
 
   // ---- 友だちにこのアプリを教える ----
