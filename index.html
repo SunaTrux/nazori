@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 注意:下の script-src の sha256 は、ページ内のスクリプトの中身から計算した値です。スクリプトを1文字でも書き換えたら必ず計算し直すこと(合わないとアプリが動かなくなります)。計算方法は README.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LU05lqAVpYKHZoDsGC/91+NG/O1v9qVgpkqGFjsvCmg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zon4BuBmbRdiatnzNYAcerVouQBLisb3wtCQRK3Ek7I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 夜空のアプリなので、配色はダークだけ。Brave のナイトモードなどの強制ダークで色が崩れないよう、自分の配色であることを伝える(アプリ定型03) -->
@@ -491,7 +491,7 @@
   .sw:focus-visible, .opt:focus-visible, .modes button:focus-visible, .nav button:focus-visible, .zset:focus-visible, .zchip:focus-visible, .textbtn:focus-visible, #zStart:focus-visible, .gear:focus-visible, .sgrid select:focus-visible, .hstip button:focus-visible, .newver-bar button:focus-visible, .update-btn:focus-visible, a.feedback-btn:focus-visible, .sheet-x:focus-visible, .share-text:focus-visible, .update-close:focus-visible, .notices a:focus-visible, .appinfo a:focus-visible { outline: 2px solid #cfe0ff; outline-offset: 1px; }
 
   /* なぞりはじめると、上のタブと下のツールバーをすっと隠して、画面をすべて使う。指を離しても隠れたまま。
-     画面をトンとタップすると、上下のメニューが一緒に出る(もう一度タップすると隠れる)。
+     上のタブか下のツールバーのあたりをトンとタップすると、上下のメニューが一緒に出る。真ん中のタップでは出ない。
      お手本(漢字・魔法陣・星座)の名前と ‹ › は隠さない。蛍の見出しだけ隠す */
   .topbar, .zset, .notices, .bar, .nav { transition: opacity .35s ease; }
   body.menus-off .topbar, body.menus-off .zset, body.menus-off .notices, body.menus-off .bar, body.menus-off.m-hotaru .nav,
@@ -593,7 +593,7 @@
   <p class="sub">長押しすると波紋がにじみ、線が太くなります</p>
 </div>
 
-<p class="menu-tip" id="menuTip" aria-live="polite">画面をタップすると、メニューが出ます</p>
+<p class="menu-tip" id="menuTip" aria-live="polite">メニューは、画面の上か下をタップすると出ます</p>
 
 <div class="topbar">
 <div class="modes" id="modes" role="radiogroup" aria-label="なぞるお手本">
@@ -850,7 +850,7 @@
 
   /* ---------- バージョン ---------- */
   // セマンティックバージョン(メジャー.マイナー.パッチ)。更新のたびに上げ、下の HISTORY と CHANGELOG.md にも同じ版を足す
-  const APP_VERSION = '1.19.0';
+  const APP_VERSION = '1.19.1';
   const APP_RELEASE_DATE = '2026-12-11';
   // 感想フォーム(Tally。ほかのアプリと共通で、?app= でこのアプリがあらかじめ選ばれる)
   const FEEDBACK_URL = 'https://tally.so/r/9qL0A4';
@@ -867,6 +867,9 @@
   // 更新履歴(アプリ定型20)。新しい版を上に足す。日付は CHANGELOG.md とそろえる。
   // 文章は使う人向けのやさしい言葉で。アップデートのお知らせ(定型05)にも、この中身を使う
   const HISTORY = [
+    { v: '1.19.1', date: '2026-12-11', notes: [
+      'メニューは、画面の上か下(メニューがあるあたり)をタップしたときだけ出るようにしました。真ん中のタップでは出ません',
+    ] },
     { v: '1.19.0', date: '2026-12-11', notes: [
       '上下のメニューは、なぞりはじめると隠れたままにしました。画面をトンとタップすると出ます(もう一度タップすると隠れます)',
     ] },
@@ -2306,7 +2309,7 @@
   let downCount = 0;
   function setDrawing() { document.body.classList.toggle('drawing', downCount > 0); }
 
-  // ---- 上下のメニュー:なぞると隠れたまま。画面をタップすると出る(もう一度タップで隠れる) ----
+  // ---- 上下のメニュー:なぞると隠れたまま。上下のメニューのあたりをタップすると出る ----
   const menuTip = document.getElementById('menuTip');
   const MENU_TIP_KEY = 'nazori:menu-tip';
   let menuTipTimer = 0;
@@ -2325,10 +2328,18 @@
     let seen = false;
     try { seen = !!localStorage.getItem(MENU_TIP_KEY); localStorage.setItem(MENU_TIP_KEY, '1'); } catch (e) {}
     if (seen) return;
-    if (IS_PC) menuTip.textContent = '画面をクリックすると、メニューが出ます';
+    if (IS_PC) menuTip.textContent = 'メニューは、画面の上か下をクリックすると出ます';
     menuTip.classList.add('show');
     clearTimeout(menuTipTimer);
     menuTipTimer = setTimeout(() => menuTip.classList.remove('show'), 4500);
+  }
+  // タップした場所が、上のタブか下のツールバーのあたり(まわり48px)か
+  function nearMenus(x, y) {
+    const pad = 48;
+    return ['.topbar', '#bar'].some((q) => {
+      const r = document.querySelector(q).getBoundingClientRect();
+      return r.width > 0 && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+    });
   }
   // 指をほとんど動かさず、すぐ離したら「タップ」
   const taps = new Map();   // pointerId → { x, y, t, wasHidden }
@@ -2365,7 +2376,7 @@
       const T = taps.get(e.pointerId); taps.delete(e.pointerId);
       const isTap = T && e.type === 'pointerup' && !T.moved && !T.multi && downCount === 0
         && performance.now() - T.t < 350 && Math.hypot(e.clientX - T.x, e.clientY - T.y) <= 12;
-      if (isTap) { if (T.wasHidden) showMenus(); }   // 隠れていたら出す。出ていたら、なぞりはじめで隠れたまま
+      if (isTap && T.wasHidden && nearMenus(T.x, T.y)) showMenus();   // 上下のメニューのあたりをタップしたときだけ出す
       if (downCount === 0 && !isTap) maybeMenuTip();   // 案内の吹き出しを出す予定のときは、出さない
       if (downCount === 0 && typeof maybeStartTour === 'function') maybeStartTour();
     }
