@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 注意:下の script-src の sha256 は、ページ内のスクリプトの中身から計算した値です。スクリプトを1文字でも書き換えたら必ず計算し直すこと(合わないとアプリが動かなくなります)。計算方法は README.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zon4BuBmbRdiatnzNYAcerVouQBLisb3wtCQRK3Ek7I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IoJsY9Gqad3WZ6gO1G5nZfaha6l9uroMBfzBEJDF4LM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 夜空のアプリなので、配色はダークだけ。Brave のナイトモードなどの強制ダークで色が崩れないよう、自分の配色であることを伝える(アプリ定型03) -->
@@ -328,6 +328,36 @@
   .update-msg { margin: 10px 0 0; font-size: 13px; line-height: 1.7; }
   .update-msg:empty { display: none; }
   .appinfo { margin: 18px 0 2px; text-align: center; font-size: 12px; line-height: 1.9; color: var(--moji-usui); }
+  /* メニュー(設定・ヘルプ)の小窓:メニューボタンのすぐ下に出す */
+  .menu-pop {
+    position: fixed; left: 0; top: 0; z-index: 30;
+    min-width: 190px; padding: 8px;
+    background: var(--ai); border: 1px solid var(--sen); border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  }
+  .menu-pop[hidden] { display: none; }
+  .menu-pop button {
+    display: block; width: 100%; min-height: 56px; padding: 0 20px;
+    border: 0; border-radius: 14px; background: none;
+    color: var(--moji); font: inherit; font-size: 17px; font-weight: 700; letter-spacing: .06em; text-align: left;
+    cursor: pointer;
+  }
+  .menu-pop button:hover, .menu-pop button:focus-visible { background: rgba(233, 237, 249, .1); outline: none; }
+  /* ヘルプ */
+  .help-item h3 { font-size: 15px; }
+  .help-a { margin: 8px 0 4px; padding-left: 1em; font-size: 14px; line-height: 1.9; letter-spacing: .04em; }
+  /* 設定のアコーディオン(初期状態に戻すは、開いてから押す) */
+  .acc { margin-top: 24px; border-top: 1px solid var(--sen); }
+  .acc summary {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 52px; padding-top: 6px;
+    font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--moji);
+    list-style: none; cursor: pointer;
+  }
+  .acc summary::-webkit-details-marker { display: none; }
+  .acc summary::after { content: '›'; font-size: 20px; color: var(--moji-usui); transform: rotate(90deg); transition: transform .2s ease; }
+  .acc[open] summary::after { transform: rotate(-90deg); }
+  .acc summary:focus-visible { outline: 2px solid #cfe0ff; outline-offset: 2px; border-radius: 6px; }
   .appinfo .powered { font-size: 10.5px; letter-spacing: .05em; }
 
   .zset {
@@ -604,10 +634,9 @@
   <button type="button" role="radio" data-m="4">蛍</button>
 </div>
 
-<button class="gear" id="setBtn" type="button" aria-label="設定">
-  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-    <path d="M3 5.5h6M13 5.5h4M3 10h2M9 10h8M3 14.5h8M15 14.5h2"/>
-    <circle cx="11" cy="5.5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="13" cy="14.5" r="2"/>
+<button class="gear" id="setBtn" type="button" aria-label="メニュー" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPop">
+  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M3.5 7.5h13M3.5 12.5h8.5"/>
   </svg>
 </button>
 </div>
@@ -642,6 +671,34 @@
   <button class="opt" id="lifeBtn" type="button"><span class="k">余韻</span><span class="v"></span></button>
   <button class="opt" id="sndBtn" type="button"><span class="k">音</span><span class="v">ガムラン</span></button>
   <button class="opt clear" id="clearBtn" type="button"><span class="v">消す</span></button>
+</div>
+
+<div class="menu-pop" id="menuPop" role="menu" aria-label="メニュー" hidden>
+  <button type="button" role="menuitem" id="mSet">設定</button>
+  <button type="button" role="menuitem" id="mHelp">ヘルプ</button>
+</div>
+
+<div class="sheet-wrap" id="helpSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button class="sheet-x" id="helpClose" type="button" aria-label="ヘルプを閉じる">×</button>
+    <p class="appname">何もしないをするアプリ「なぞり」</p>
+    <h2 id="helpTitle">ヘルプ</h2>
+
+    <div class="help-item">
+      <h3>何をするアプリ?</h3>
+      <p class="help-a">何もしないをするアプリです。心のおもむくままにスマホを触ってみてくださいね。できればマナーモードを解除して、音が出ると楽しいですよ。</p>
+    </div>
+
+    <div class="update-box">
+      <h3>作者へのフィードバック</h3>
+      <p class="snote">使ってみて感じたことや、うまく動かないところがあれば、よかったら聞かせてください。</p>
+      <a class="update-btn feedback-btn" id="feedbackLink" target="_blank" rel="noopener noreferrer">フィードバックを送る</a>
+      <p class="snote small" id="feedbackNote"></p>
+    </div>
+
+    <button class="done" id="helpDone" type="button">閉じる</button>
+    <p class="appinfo"><span id="verText2"></span></p>
+  </div>
 </div>
 
 <div class="sheet-wrap" id="ssheet" hidden>
@@ -680,13 +737,6 @@
     </div>
 
     <div class="update-box">
-      <h3>感想を送る</h3>
-      <p class="snote">使ってみて感じたことがあれば、よかったら聞かせてください。</p>
-      <a class="update-btn feedback-btn" id="feedbackLink" target="_blank" rel="noopener noreferrer">感想を送る</a>
-      <p class="snote small" id="feedbackNote"></p>
-    </div>
-
-    <div class="update-box">
       <h3>アプリの更新</h3>
       <p class="curver">今のバージョン <b id="curVer"></b> <span id="curDate"></span></p>
       <p class="snote">ホーム画面のアプリは、閉じても裏で止まっているだけで、自動では新しくなりません。開いたときに最新版を確認しますが、すぐ知りたいときはここで確認できます。</p>
@@ -696,8 +746,8 @@
       <button class="update-btn hist-btn" id="histBtn" type="button">更新履歴</button>
     </div>
 
-    <div class="update-box">
-      <h3>初期状態に戻す</h3>
+    <details class="acc" id="resetAcc">
+      <summary>初期状態に戻す</summary>
       <p class="snote">色やモード、余韻と音の初期値、星座の設定などを、はじめて開いたときの状態に戻します。</p>
       <button class="update-btn" id="resetBtn" type="button">初期状態に戻す</button>
       <div class="reset-confirm" id="resetConfirm" hidden>
@@ -707,7 +757,7 @@
           <button class="update-btn danger" id="resetOk" type="button">戻す</button>
         </div>
       </div>
-    </div>
+    </details>
 
     <button class="done" id="sDone" type="button">閉じる</button>
     <p class="appinfo">
@@ -850,8 +900,8 @@
 
   /* ---------- バージョン ---------- */
   // セマンティックバージョン(メジャー.マイナー.パッチ)。更新のたびに上げ、下の HISTORY と CHANGELOG.md にも同じ版を足す
-  const APP_VERSION = '1.19.1';
-  const APP_RELEASE_DATE = '2026-12-11';
+  const APP_VERSION = '1.20.0';
+  const APP_RELEASE_DATE = '2026-12-24';
   // 感想フォーム(Tally。ほかのアプリと共通で、?app= でこのアプリがあらかじめ選ばれる)
   const FEEDBACK_URL = 'https://tally.so/r/9qL0A4';
   const FEEDBACK_APP_NAME = 'なぞり';
@@ -867,6 +917,11 @@
   // 更新履歴(アプリ定型20)。新しい版を上に足す。日付は CHANGELOG.md とそろえる。
   // 文章は使う人向けのやさしい言葉で。アップデートのお知らせ(定型05)にも、この中身を使う
   const HISTORY = [
+    { v: '1.20.0', date: '2026-12-24', notes: [
+      '右上のボタンをメニューにして、「設定」と「ヘルプ」を選べるようにしました',
+      'ヘルプに「何をするアプリ?」と「作者へのフィードバック」を入れました',
+      '設定の「初期状態に戻す」は、開いてから押すようにして、うっかり押さないようにしました',
+    ] },
     { v: '1.19.1', date: '2026-12-11', notes: [
       'メニューは、画面の上か下(メニューがあるあたり)をタップしたときだけ出るようにしました。真ん中のタップでは出ません',
     ] },
@@ -2539,6 +2594,8 @@
   document.addEventListener('keydown', (e) => { if ((e.key === 'Tab' || e.key === 'Escape') && menusHidden()) showMenus(); }, true);
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (!menuPop.hidden) { closeMenu(true); return; }
+    if (!helpSheet.hidden) { closeHelp(); return; }
     const anyOpen = !document.getElementById('zsheet').hidden || !document.getElementById('ssheet').hidden || !document.getElementById('hsheet').hidden || !document.getElementById('vsheet').hidden;
     if (!document.getElementById('vsheet').hidden) { closeHistory(); return; }
     closeZ(); closeSet();
@@ -2590,10 +2647,67 @@
     ssheet.hidden = true;
     setBtn.focus();
   }
-  setBtn.addEventListener('click', openSet);
   document.getElementById('sDone').addEventListener('click', closeSet);
   document.getElementById('sClose').addEventListener('click', closeSet);
   ssheet.addEventListener('click', (e) => { if (e.target === ssheet) closeSet(); });
+
+  // ---- メニュー(設定・ヘルプ) ----
+  const menuPop = document.getElementById('menuPop');
+  function placeMenu() {
+    if (menuPop.hidden) return;
+    const r = setBtn.getBoundingClientRect();
+    const w = menuPop.offsetWidth;
+    const left = clamp(r.right - w, 8, window.innerWidth - w - 8);
+    menuPop.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(r.bottom + 10) + 'px)';
+  }
+  function openMenu() {
+    menuPop.hidden = false; setBtn.setAttribute('aria-expanded', 'true');
+    placeMenu();
+    document.getElementById('mSet').focus({ preventScroll: true });
+  }
+  function closeMenu(focusBtn) {
+    if (menuPop.hidden) return;
+    menuPop.hidden = true; setBtn.setAttribute('aria-expanded', 'false');
+    if (focusBtn) setBtn.focus();
+  }
+  setBtn.addEventListener('click', () => { if (menuPop.hidden) openMenu(); else closeMenu(false); });
+  window.addEventListener('resize', () => requestAnimationFrame(placeMenu));
+  // メニューの外を触ったら閉じる。描く場所を触ったときは、閉じるだけで描かない
+  document.addEventListener('pointerdown', (e) => {
+    if (menuPop.hidden || menuPop.contains(e.target) || setBtn.contains(e.target)) return;
+    closeMenu(false);
+    if (e.target === cv) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  menuPop.addEventListener('keydown', (e) => {
+    const items = [...menuPop.querySelectorAll('button')];
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+  document.getElementById('mSet').addEventListener('click', () => {
+    closeMenu(false);
+    resetBtn.hidden = false; resetConfirm.hidden = true;
+    document.getElementById('resetAcc').open = false;   // 初期状態に戻すは、いつも閉じた状態から
+    openSet();
+  });
+  // ヘルプ
+  const helpSheet = document.getElementById('helpSheet');
+  function openHelp() {
+    syncFeedback();
+    document.getElementById('verText2').textContent = 'バージョン v' + APP_VERSION;
+    helpSheet.hidden = false;
+    document.getElementById('helpDone').focus({ preventScroll: true });
+    helpSheet.querySelector('.sheet').scrollTop = 0;
+  }
+  function closeHelp() {
+    if (helpSheet.hidden) return;
+    helpSheet.hidden = true;
+    setBtn.focus();
+  }
+  document.getElementById('mHelp').addEventListener('click', () => { closeMenu(false); openHelp(); });
+  document.getElementById('helpDone').addEventListener('click', closeHelp);
+  document.getElementById('helpClose').addEventListener('click', closeHelp);
+  helpSheet.addEventListener('click', (e) => { if (e.target === helpSheet) closeHelp(); });
 
   function stepGuide(d) {
     if (S.mode < 1 || S.mode > 3) return;
@@ -2868,7 +2982,6 @@
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
     location.replace(location.pathname + location.hash);
   });
-  setBtn.addEventListener('click', () => { resetBtn.hidden = false; resetConfirm.hidden = true; });
 
   // ---- ホーム画面に追加(定型15・16)。スマホ・タブレットだけ。PCでは出さない ----
   const a2hsBox = document.getElementById('a2hsBox');
@@ -3211,7 +3324,6 @@
     }
   });
   document.getElementById('shareCopy').addEventListener('click', () => copyText(shareTa.value, '文章をコピーしました'));
-  setBtn.addEventListener('click', syncFeedback);
 
   function syncStandalone() { document.documentElement.classList.toggle('is-standalone', isStandaloneApp()); }
   syncStandalone();
