@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 注意:下の script-src の sha256 は、ページ内のスクリプトの中身から計算した値です。スクリプトを1文字でも書き換えたら必ず計算し直すこと(合わないとアプリが動かなくなります)。計算方法は README.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IoJsY9Gqad3WZ6gO1G5nZfaha6l9uroMBfzBEJDF4LM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m9RmjpcMVxy9crjFM5Pa0NolPTEpNFUNgvWXYjpRHVA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 夜空のアプリなので、配色はダークだけ。Brave のナイトモードなどの強制ダークで色が崩れないよう、自分の配色であることを伝える(アプリ定型03) -->
@@ -345,6 +345,9 @@
   .menu-pop button:hover, .menu-pop button:focus-visible { background: rgba(233, 237, 249, .1); outline: none; }
   /* ヘルプ */
   .help-item h3 { font-size: 15px; }
+  .help-can { margin-top: 26px; }
+  .sheet .help-can h3 { margin-bottom: 10px; }
+  .help-acc .help-a { margin-top: 0; padding-bottom: 12px; color: var(--moji-usui); }
   .help-a { margin: 8px 0 4px; padding-left: 1em; font-size: 14px; line-height: 1.9; letter-spacing: .04em; }
   /* 設定のアコーディオン(初期状態に戻すは、開いてから押す) */
   .acc { margin-top: 24px; border-top: 1px solid var(--sen); }
@@ -355,9 +358,11 @@
     list-style: none; cursor: pointer;
   }
   .acc summary::-webkit-details-marker { display: none; }
-  .acc summary::after { content: '›'; font-size: 20px; color: var(--moji-usui); transform: rotate(90deg); transition: transform .2s ease; }
+  .acc summary::after { content: '›'; font-size: 20px; line-height: 1; color: var(--moji-usui); transform: rotate(90deg); transition: transform .2s ease; }
   .acc[open] summary::after { transform: rotate(-90deg); }
   .acc summary:focus-visible { outline: 2px solid #cfe0ff; outline-offset: 2px; border-radius: 6px; }
+  .help-acc { margin-top: 0; }   /* 設定のアコーディオンより詰めて並べる(.acc より後ろに書く) */
+  .help-acc summary { min-height: 46px; padding-top: 0; font-size: 14px; font-weight: 500; line-height: 1.4; }
   .appinfo .powered { font-size: 10.5px; letter-spacing: .05em; }
 
   .zset {
@@ -689,6 +694,42 @@
       <p class="help-a">何もしないをするアプリです。心のおもむくままにスマホを触ってみてくださいね。できればマナーモードを解除して、音が出ると楽しいですよ。</p>
     </div>
 
+    <div class="help-item help-can">
+      <h3>何ができるの?</h3>
+      <details class="acc help-acc">
+        <summary>自由</summary>
+        <p class="help-a">思いのままに、なぞってみてください。タブの下の ‹ › で、左右対称・万華鏡・螺旋にも変わります。</p>
+      </details>
+      <details class="acc help-acc">
+        <summary>漢字</summary>
+        <p class="help-a">うっすら見えるお手本の漢字を、なぞって書いてみましょう。書き終えると、次の字が現れます。</p>
+      </details>
+      <details class="acc help-acc">
+        <summary>魔法陣</summary>
+        <p class="help-a">光の円や模様をなぞると、魔法陣ができあがります。</p>
+      </details>
+      <details class="acc help-acc">
+        <summary>星座</summary>
+        <p class="help-a">星と星をつないで、星座を描きます。表示する星座は、タブの下のボタンで選べます。</p>
+      </details>
+      <details class="acc help-acc">
+        <summary>蛍</summary>
+        <p class="help-a">ふわふわ飛ぶ蛍を、線でくるりと囲んでみてください。そっと消えて、また別の場所に現れます。</p>
+      </details>
+      <details class="acc help-acc">
+        <summary>長押し</summary>
+        <p class="help-a">押さえたままにすると、波紋がにじんで、線が太くなります。</p>
+      </details>
+      <details class="acc help-acc">
+        <summary>色・余韻・音</summary>
+        <p class="help-a">下のツールバーで、光の色、線が残る長さ(余韻)、鳴る音(ガムラン・琴・パッドなど)を選べます。</p>
+      </details>
+      <details class="acc help-acc">
+        <summary>メニューの出し方</summary>
+        <p class="help-a">なぞっている間、上下のメニューは隠れます。画面の上か下をタップすると、また出てきます。</p>
+      </details>
+    </div>
+
     <div class="update-box">
       <h3>作者へのフィードバック</h3>
       <p class="snote">使ってみて感じたことや、うまく動かないところがあれば、よかったら聞かせてください。</p>
@@ -900,7 +941,7 @@
 
   /* ---------- バージョン ---------- */
   // セマンティックバージョン(メジャー.マイナー.パッチ)。更新のたびに上げ、下の HISTORY と CHANGELOG.md にも同じ版を足す
-  const APP_VERSION = '1.20.0';
+  const APP_VERSION = '1.20.1';
   const APP_RELEASE_DATE = '2026-12-24';
   // 感想フォーム(Tally。ほかのアプリと共通で、?app= でこのアプリがあらかじめ選ばれる)
   const FEEDBACK_URL = 'https://tally.so/r/9qL0A4';
@@ -917,6 +958,9 @@
   // 更新履歴(アプリ定型20)。新しい版を上に足す。日付は CHANGELOG.md とそろえる。
   // 文章は使う人向けのやさしい言葉で。アップデートのお知らせ(定型05)にも、この中身を使う
   const HISTORY = [
+    { v: '1.20.1', date: '2026-12-24', notes: [
+      'ヘルプに「何ができるの?」を足しました。各モードや色・音のことを、項目を押すと読めるようにしています',
+    ] },
     { v: '1.20.0', date: '2026-12-24', notes: [
       '右上のボタンをメニューにして、「設定」と「ヘルプ」を選べるようにしました',
       'ヘルプに「何をするアプリ?」と「作者へのフィードバック」を入れました',
@@ -2694,6 +2738,7 @@
   const helpSheet = document.getElementById('helpSheet');
   function openHelp() {
     syncFeedback();
+    helpSheet.querySelectorAll('details').forEach((d) => { d.open = false; });
     document.getElementById('verText2').textContent = 'バージョン v' + APP_VERSION;
     helpSheet.hidden = false;
     document.getElementById('helpDone').focus({ preventScroll: true });
