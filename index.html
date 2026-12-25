@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 注意:下の script-src の sha256 は、ページ内のスクリプトの中身から計算した値です。スクリプトを1文字でも書き換えたら必ず計算し直すこと(合わないとアプリが動かなくなります)。計算方法は README.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m9RmjpcMVxy9crjFM5Pa0NolPTEpNFUNgvWXYjpRHVA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q5h2gQfe7+FR02Lh0nx4reo+vHElG2VwwbeySUgL7XQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 夜空のアプリなので、配色はダークだけ。Brave のナイトモードなどの強制ダークで色が崩れないよう、自分の配色であることを伝える(アプリ定型03) -->
@@ -731,6 +731,18 @@
     </div>
 
     <div class="update-box">
+      <h3>友だちにこのアプリを教える</h3>
+      <p class="snote">アプリの紹介とURLを送れます。送る前に文章を書きかえることもできます。</p>
+      <textarea class="share-text" id="shareText" rows="7" aria-label="送る文章"></textarea>
+      <div class="reset-row">
+        <button class="update-btn" id="shareSend" type="button">友だちに送る</button>
+        <button class="update-btn" id="shareCopy" type="button">文章をコピー</button>
+      </div>
+      <button class="textbtn share-reset" id="shareReset" type="button" hidden>最初の文章に戻す</button>
+      <p class="update-msg" id="shareMsg" aria-live="polite"></p>
+    </div>
+
+    <div class="update-box">
       <h3>作者へのフィードバック</h3>
       <p class="snote">使ってみて感じたことや、うまく動かないところがあれば、よかったら聞かせてください。</p>
       <a class="update-btn feedback-btn" id="feedbackLink" target="_blank" rel="noopener noreferrer">フィードバックを送る</a>
@@ -763,18 +775,6 @@
       <p class="snote">スマホのカメラで読み取ると、スマホでなぞりが開きます。</p>
       <div class="qrcard"><svg id="qrSvg" role="img" aria-label="なぞりのアドレスを表したコード"></svg></div>
       <p class="snote small qrurl" id="qrUrl"></p>
-    </div>
-
-    <div class="update-box">
-      <h3>友だちにこのアプリを教える</h3>
-      <p class="snote">アプリの紹介とURLを送れます。送る前に文章を書きかえることもできます。</p>
-      <textarea class="share-text" id="shareText" rows="7" aria-label="送る文章"></textarea>
-      <div class="reset-row">
-        <button class="update-btn" id="shareSend" type="button">友だちに送る</button>
-        <button class="update-btn" id="shareCopy" type="button">文章をコピー</button>
-      </div>
-      <button class="textbtn share-reset" id="shareReset" type="button" hidden>最初の文章に戻す</button>
-      <p class="update-msg" id="shareMsg" aria-live="polite"></p>
     </div>
 
     <div class="update-box">
@@ -941,8 +941,8 @@
 
   /* ---------- バージョン ---------- */
   // セマンティックバージョン(メジャー.マイナー.パッチ)。更新のたびに上げ、下の HISTORY と CHANGELOG.md にも同じ版を足す
-  const APP_VERSION = '1.20.1';
-  const APP_RELEASE_DATE = '2026-12-24';
+  const APP_VERSION = '1.20.2';
+  const APP_RELEASE_DATE = '2026-12-26';
   // 感想フォーム(Tally。ほかのアプリと共通で、?app= でこのアプリがあらかじめ選ばれる)
   const FEEDBACK_URL = 'https://tally.so/r/9qL0A4';
   const FEEDBACK_APP_NAME = 'なぞり';
@@ -958,6 +958,9 @@
   // 更新履歴(アプリ定型20)。新しい版を上に足す。日付は CHANGELOG.md とそろえる。
   // 文章は使う人向けのやさしい言葉で。アップデートのお知らせ(定型05)にも、この中身を使う
   const HISTORY = [
+    { v: '1.20.2', date: '2026-12-26', notes: [
+      '「友だちにこのアプリを教える」を、設定からヘルプへ移しました',
+    ] },
     { v: '1.20.1', date: '2026-12-24', notes: [
       'ヘルプに「何ができるの?」を足しました。各モードや色・音のことを、項目を押すと読めるようにしています',
     ] },
