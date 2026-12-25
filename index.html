@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 注意:下の script-src の sha256 は、ページ内のスクリプトの中身から計算した値です。スクリプトを1文字でも書き換えたら必ず計算し直すこと(合わないとアプリが動かなくなります)。計算方法は README.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q5h2gQfe7+FR02Lh0nx4reo+vHElG2VwwbeySUgL7XQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yJU3vLht0Qsocs/VYhZQA9WTkUJWWWVkj34vzfZHOpk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 夜空のアプリなので、配色はダークだけ。Brave のナイトモードなどの強制ダークで色が崩れないよう、自分の配色であることを伝える(アプリ定型03) -->
@@ -361,6 +361,8 @@
   .acc summary::after { content: '›'; font-size: 20px; line-height: 1; color: var(--moji-usui); transform: rotate(90deg); transition: transform .2s ease; }
   .acc[open] summary::after { transform: rotate(-90deg); }
   .acc summary:focus-visible { outline: 2px solid #cfe0ff; outline-offset: 2px; border-radius: 6px; }
+  .help-extra + .help-extra { margin-top: 0; }   /* おまけの2つは続けて並べる */
+  .help-extra[open] { padding-bottom: 14px; }
   .help-acc { margin-top: 0; }   /* 設定のアコーディオンより詰めて並べる(.acc より後ろに書く) */
   .help-acc summary { min-height: 46px; padding-top: 0; font-size: 14px; font-weight: 500; line-height: 1.4; }
   .appinfo .powered { font-size: 10.5px; letter-spacing: .05em; }
@@ -730,8 +732,8 @@
       </details>
     </div>
 
-    <div class="update-box">
-      <h3>友だちにこのアプリを教える</h3>
+    <details class="acc help-extra">
+      <summary>友だちにこのアプリを教える</summary>
       <p class="snote">アプリの紹介とURLを送れます。送る前に文章を書きかえることもできます。</p>
       <textarea class="share-text" id="shareText" rows="7" aria-label="送る文章"></textarea>
       <div class="reset-row">
@@ -740,14 +742,14 @@
       </div>
       <button class="textbtn share-reset" id="shareReset" type="button" hidden>最初の文章に戻す</button>
       <p class="update-msg" id="shareMsg" aria-live="polite"></p>
-    </div>
+    </details>
 
-    <div class="update-box">
-      <h3>作者へのフィードバック</h3>
+    <details class="acc help-extra">
+      <summary>作者へのフィードバック</summary>
       <p class="snote">使ってみて感じたことや、うまく動かないところがあれば、よかったら聞かせてください。</p>
       <a class="update-btn feedback-btn" id="feedbackLink" target="_blank" rel="noopener noreferrer">フィードバックを送る</a>
       <p class="snote small" id="feedbackNote"></p>
-    </div>
+    </details>
 
     <button class="done" id="helpDone" type="button">閉じる</button>
     <p class="appinfo"><span id="verText2"></span></p>
@@ -941,7 +943,7 @@
 
   /* ---------- バージョン ---------- */
   // セマンティックバージョン(メジャー.マイナー.パッチ)。更新のたびに上げ、下の HISTORY と CHANGELOG.md にも同じ版を足す
-  const APP_VERSION = '1.20.2';
+  const APP_VERSION = '1.20.3';
   const APP_RELEASE_DATE = '2026-12-26';
   // 感想フォーム(Tally。ほかのアプリと共通で、?app= でこのアプリがあらかじめ選ばれる)
   const FEEDBACK_URL = 'https://tally.so/r/9qL0A4';
@@ -958,6 +960,9 @@
   // 更新履歴(アプリ定型20)。新しい版を上に足す。日付は CHANGELOG.md とそろえる。
   // 文章は使う人向けのやさしい言葉で。アップデートのお知らせ(定型05)にも、この中身を使う
   const HISTORY = [
+    { v: '1.20.3', date: '2026-12-26', notes: [
+      'ヘルプの「友だちにこのアプリを教える」と「作者へのフィードバック」は、見出しを押すと開くようにしました',
+    ] },
     { v: '1.20.2', date: '2026-12-26', notes: [
       '「友だちにこのアプリを教える」を、設定からヘルプへ移しました',
     ] },
